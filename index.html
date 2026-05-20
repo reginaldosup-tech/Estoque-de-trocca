@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Controle Estoque de Troca</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#f1f5f9;
+    padding:15px;
+}
+
+.container{
+    max-width:1400px;
+    margin:auto;
+}
+
+.card{
+    background:#fff;
+    padding:20px;
+    border-radius:16px;
+    margin-bottom:20px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.08);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+    color:#0f172a;
+}
+
+h2{
+    margin-bottom:15px;
+    color:#1e293b;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:12px;
+}
+
+label{
+    font-size:14px;
+    font-weight:bold;
+    display:block;
+    margin-bottom:5px;
+}
+
+input, select{
+    width:100%;
+    padding:12px;
+    border:1px solid #cbd5e1;
+    border-radius:10px;
+    font-size:15px;
+}
+
+button{
+    border:none;
+    padding:12px;
+    border-radius:10px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.btn-salvar{
+    background:#16a34a;
+    color:white;
+}
+
+.btn-limpar{
+    background:#dc2626;
+    color:white;
+}
+
+.btn-pdf{
+    background:#2563eb;
+    color:white;
+}
+
+.acoes{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+    flex-wrap:wrap;
+}
+
+.cards-relatorio{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:15px;
+}
+
+.relatorio{
+    padding:20px;
+    border-radius:14px;
+    color:white;
+}
+
+.entrada{
+    background:#16a34a;
+}
+
+.saida{
+    background:#dc2626;
+}
+
+.total{
+    background:#2563eb;
+}
+
+.relatorio h1{
+    color:white;
+    margin-top:10px;
+}
+
+.table-responsive{
+    overflow-x:auto;
+}
+
+.table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+
+.table th{
+    background:#0f172a;
+    color:white;
+    padding:10px;
+    font-size:13px;
+}
+
+.table td{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+    text-align:center;
+    font-size:13px;
+}
+
+.usuario-info{
+    background:#0f172a;
+    color:white;
+    padding:12px;
+    border-radius:10px;
+    margin-top:15px;
+}
+
+@media(max-width:700px){
+
+    body{
+        padding:10px;
+    }
+
+    .table th,
+    .table td{
+        font-size:11px;
+        padding:6px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LOGIN -->
+
+    <div class="card">
+
+        <h1>🔐 Controle Estoque de Troca</h1>
+
+        <h2>Cadastro Usuário</h2>
+
+        <div class="grid">
+
+            <div>
+                <label>Usuário</label>
+                <input type="text" id="usuarioNome">
+            </div>
+
+            <div>
+
+                <label>Perfil</label>
+
+                <select id="usuarioNivel">
+
+                    <option value="">Selecione</option>
+
+                    <option>TRIAGEM</option>
+                    <option>GERENCIA</option>
+                    <option>CHEFE</option>
+                    <option>SUBGERENTE</option>
+
+                </select>
+
+            </div>
+
+            <div>
+                <label>Senha</label>
+                <input type="password" id="usuarioSenha">
+            </div>
+
+        </div>
+
+        <div class="acoes">
+
+            <button
+                class="btn-salvar"
+                onclick="cadastrarUsuario()">
+
+                👤 Cadastrar
+
+            </button>
+
+        </div>
+
+        <hr style="margin:25px 0;">
+
+        <h2>Login</h2>
+
+        <div class="grid">
+
+            <div>
+                <label>Usuário</label>
+                <input type="text" id="loginUsuario">
+            </div>
+
+            <div>
+                <label>Senha</label>
+                <input type="password" id="loginSenha">
+            </div>
+
+        </div>
+
+        <div class="acoes">
+
+            <button
+                class="btn-pdf"
+                onclick="fazerLogin()">
+
+                Entrar
+
+            </button>
+
+            <button
+                class="btn-limpar"
+                onclick="logout()">
+
+                Sair
+
+            </button>
+
+        </div>
+
+        <div class="usuario-info" id="usuarioLogado">
+
+            Nenhum usuário logado
+
+        </div>
+
+    </div>
+
+    <!-- PAINEL CONEXÃO -->
+
+    <div
+        class="card"
+        id="painelConexao"
+        style="display:none;">
+
+        <h2>👨‍💼 Usuário Conectado</h2>
+
+        <div class="grid">
+
+            <div>
+
+                <label>Nome</label>
+
+                <input
+                    type="text"
+                    id="nomeConectado"
+                    readonly>
+
+            </div>
+
+            <div>
+
+                <label>Perfil</label>
+
+                <input
+                    type="text"
+                    id="perfilConectado"
+                    readonly>
+
+            </div>
+
+            <div>
+
+                <label>Tempo Conectado</label>
+
+                <input
+                    type="text"
+                    id="tempoConectado"
+                    readonly>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- LANÇAMENTOS -->
+
+    <div
+        class="card"
+        id="cardLancamentos"
+        style="display:none;">
+
+        <h2>📦 Lançamentos</h2>
+
+        <div class="grid">
+
+            <div>
+                <label>Data</label>
+                <input type="date" id="data">
+            </div>
+
+            <div>
+                <label>Colaborador</label>
+
+                <select id="colaborador">
+                    <option value="">Selecione</option>
+                    <option>Robert</option>
+                    <option>Henrique</option>
+                </select>
+            </div>
+
+            <div>
+
+                <label>Código</label>
+
+                <input
+                    type="text"
+                    id="codigo"
+                    list="listaProdutos">
+
+                <datalist id="listaProdutos"></datalist>
+
+            </div>
+
+            <div>
+                <label>Produto</label>
+                <input type="text" id="produto">
+            </div>
+
+            <div>
+                <label>Fornecedor</label>
+                <input type="text" id="fornecedor">
+            </div>
+
+            <div>
+                <label>Quantidade</label>
+                <input type="number" id="quantidade">
+            </div>
+
+            <div>
+                <label>Custo</label>
+                <input type="number" id="custo">
+            </div>
+
+            <div>
+
+                <label>Operação</label>
+
+                <select id="operacao">
+
+                    <option value="">Selecione</option>
+
+                    <option>ENTRADA</option>
+                    <option>SAIDA</option>
+
+                </select>
+
+            </div>
+
+            <div>
+                <label>Responsável</label>
+                <input type="text" id="responsavel">
+            </div>
+
+        </div>
+
+        <div class="acoes">
+
+            <button
+                class="btn-salvar"
+                onclick="salvar()">
+
+                💾 Salvar
+
+            </button>
+
+            <button
+                class="btn-limpar"
+                onclick="limparCampos()">
+
+                🗑 Limpar
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- RESUMO -->
+
+    <div
+        class="card"
+        id="cardResumo"
+        style="display:none;">
+
+        <h2>📊 Resumo Geral</h2>
+
+        <div class="cards-relatorio">
+
+            <div class="relatorio entrada">
+
+                <h3>Total Entradas</h3>
+
+                <h1 id="totalEntradas">0</h1>
+
+            </div>
+
+            <div class="relatorio saida">
+
+                <h3>Total Saídas</h3>
+
+                <h1 id="totalSaidas">0</h1>
+
+            </div>
+
+            <div class="relatorio total">
+
+                <h3>Valor Estoque</h3>
+
+                <h1 id="valorTotal">R$ 0,00</h1>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ENTRADAS -->
+
+    <div
+        class="card"
+        id="cardEntradas"
+        style="display:none;">
+
+        <div style="
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:10px;
+            flex-wrap:wrap;
+        ">
+
+            <h2>📥 Entradas</h2>
+
+            <button
+                class="btn-pdf"
+                onclick="imprimirEntradas()">
+
+                🖨 Imprimir Relatório
+
+            </button>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Data</th>
+                        <th>Código</th>
+                        <th>Produto</th>
+                        <th>Fornecedor</th>
+                        <th>Saldo</th>
+                        <th>Custo</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="tabelaEntradas"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- SAIDAS -->
+
+    <div
+        class="card"
+        id="cardSaidas"
+        style="display:none;">
+
+        <div style="
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:10px;
+            flex-wrap:wrap;
+        ">
+
+            <h2>📤 Saídas</h2>
+
+            <button
+                class="btn-pdf"
+                onclick="imprimirSaidas()">
+
+                🖨 Imprimir Relatório
+
+            </button>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Data</th>
+                        <th>Código</th>
+                        <th>Produto</th>
+                        <th>Fornecedor</th>
+                        <th>Qtd</th>
+                        <th>Custo</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="tabelaSaidas"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+let dados =
+    JSON.parse(localStorage.getItem('estoqueTroca')) || [];
+
+let bancoProdutos =
+    JSON.parse(localStorage.getItem('bancoProdutos')) || [];
+
+let usuarios =
+    JSON.parse(localStorage.getItem('usuariosSistema')) || [];
+
+let usuarioAtual =
+    JSON.parse(localStorage.getItem('usuarioLogado')) || null;
+
+// CADASTRAR
+
+function cadastrarUsuario(){
+
+    let nome =
+        document.getElementById('usuarioNome').value;
+
+    let nivel =
+        document.getElementById('usuarioNivel').value;
+
+    let senha =
+        document.getElementById('usuarioSenha').value;
+
+    if(nome == '' || nivel == '' || senha == ''){
+
+        alert('Preencha todos os campos');
+
+        return;
+
+    }
+
+    usuarios.push({
+
+        nome,
+        nivel,
+        senha
+
+    });
+
+    localStorage.setItem(
+        'usuariosSistema',
+        JSON.stringify(usuarios)
+    );
+
+    alert('Usuário cadastrado');
+
+}
+
+// LOGIN
+
+function fazerLogin(){
+
+    let usuario =
+        document.getElementById('loginUsuario').value;
+
+    let senha =
+        document.getElementById('loginSenha').value;
+
+    let encontrado =
+        usuarios.find(
+            u =>
+            u.nome == usuario &&
+            u.senha == senha
+        );
+
+    if(!encontrado){
+
+        alert('Usuário inválido');
+
+        return;
+
+    }
+
+    usuarioAtual = encontrado;
+
+    usuarioAtual.loginTime =
+        new Date().getTime();
+
+    localStorage.setItem(
+        'usuarioLogado',
+        JSON.stringify(usuarioAtual)
+    );
+
+    atualizarPermissoes();
+
+}
+
+// LOGOUT
+
+function logout(){
+
+    usuarioAtual = null;
+
+    localStorage.removeItem('usuarioLogado');
+
+    atualizarPermissoes();
+
+}
+
+// TEMPO CONECTADO
+
+function atualizarTempoConectado(){
+
+    if(!usuarioAtual){
+
+        return;
+
+    }
+
+    let agora =
+        new Date().getTime();
+
+    let diferenca =
+        agora - usuarioAtual.loginTime;
+
+    let segundos =
+        Math.floor(diferenca / 1000);
+
+    let minutos =
+        Math.floor(segundos / 60);
+
+    let horas =
+        Math.floor(minutos / 60);
+
+    minutos = minutos % 60;
+
+    segundos = segundos % 60;
+
+    document.getElementById(
+        'tempoConectado'
+    ).value =
+
+        horas + 'h ' +
+        minutos + 'm ' +
+        segundos + 's';
+
+}
+
+// PERMISSÕES
+
+function atualizarPermissoes(){
+
+    let info =
+        document.getElementById(
+            'usuarioLogado'
+        );
+
+    let cardLancamentos =
+        document.getElementById(
+            'cardLancamentos'
+        );
+
+    let cardResumo =
+        document.getElementById(
+            'cardResumo'
+        );
+
+    let cardEntradas =
+        document.getElementById(
+            'cardEntradas'
+        );
+
+    let cardSaidas =
+        document.getElementById(
+            'cardSaidas'
+        );
+
+    let painelConexao =
+        document.getElementById(
+            'painelConexao'
+        );
+
+    cardLancamentos.style.display = 'none';
+    cardResumo.style.display = 'none';
+    cardEntradas.style.display = 'none';
+    cardSaidas.style.display = 'none';
+    painelConexao.style.display = 'none';
+
+    if(!usuarioAtual){
+
+        info.innerHTML =
+            'Nenhum usuário logado';
+
+        return;
+
+    }
+
+    info.innerHTML =
+
+        'Usuário: ' +
+        usuarioAtual.nome +
+        ' | Perfil: ' +
+        usuarioAtual.nivel;
+
+    painelConexao.style.display = 'block';
+
+    document.getElementById(
+        'nomeConectado'
+    ).value =
+        usuarioAtual.nome;
+
+    document.getElementById(
+        'perfilConectado'
+    ).value =
+        usuarioAtual.nivel;
+
+    if(usuarioAtual.nivel == 'TRIAGEM'){
+
+        cardLancamentos.style.display = 'block';
+
+    }
+
+    if(
+        usuarioAtual.nivel == 'GERENCIA' ||
+        usuarioAtual.nivel == 'CHEFE' ||
+        usuarioAtual.nivel == 'SUBGERENTE'
+    ){
+
+        cardResumo.style.display = 'block';
+
+        cardEntradas.style.display = 'block';
+
+        cardSaidas.style.display = 'block';
+
+    }
+
+}
+
+// SALVAR
+
+function salvar(){
+
+    if(!usuarioAtual){
+
+        alert('Faça login');
+
+        return;
+
+    }
+
+    let item = {
+
+        data:
+        document.getElementById('data').value,
+
+        colaborador:
+        document.getElementById('colaborador').value,
+
+        codigo:
+        document.getElementById('codigo').value,
+
+        produto:
+        document.getElementById('produto').value,
+
+        fornecedor:
+        document.getElementById('fornecedor').value,
+
+        quantidade:
+        document.getElementById('quantidade').value,
+
+        custo:
+        document.getElementById('custo').value,
+
+        operacao:
+        document.getElementById('operacao').value,
+
+        responsavel:
+        document.getElementById('responsavel').value
+
+    };
+
+    dados.push(item);
+
+    localStorage.setItem(
+        'estoqueTroca',
+        JSON.stringify(dados)
+    );
+
+    salvarBanco(item);
+
+    atualizarTabela();
+
+    limparCampos();
+
+}
+
+// BANCO PRODUTOS
+
+function salvarBanco(item){
+
+    let existe =
+        bancoProdutos.find(
+            p => p.codigo == item.codigo
+        );
+
+    if(!existe){
+
+        bancoProdutos.push({
+
+            codigo:item.codigo,
+            produto:item.produto,
+            fornecedor:item.fornecedor
+
+        });
+
+        localStorage.setItem(
+            'bancoProdutos',
+            JSON.stringify(bancoProdutos)
+        );
+
+        atualizarSugestoes();
+
+    }
+
+}
+
+function atualizarSugestoes(){
+
+    let lista =
+        document.getElementById('listaProdutos');
+
+    lista.innerHTML = '';
+
+    bancoProdutos.forEach(prod => {
+
+        let option =
+            document.createElement('option');
+
+        option.value =
+            prod.codigo + ' - ' + prod.produto;
+
+        lista.appendChild(option);
+
+    });
+
+}
+
+function preencherAutomatico(){
+
+    let valor =
+        document.getElementById('codigo').value;
+
+    let codigo =
+        valor.split(' - ')[0];
+
+    let encontrado =
+        bancoProdutos.find(
+            p => p.codigo == codigo
+        );
+
+    if(encontrado){
+
+        document.getElementById('codigo').value =
+            encontrado.codigo;
+
+        document.getElementById('produto').value =
+            encontrado.produto;
+
+        document.getElementById('fornecedor').value =
+            encontrado.fornecedor;
+
+    }
+
+}
+
+// RELATÓRIOS
+
+function atualizarTabela(){
+
+    let tabelaEntradas =
+        document.getElementById('tabelaEntradas');
+
+    let tabelaSaidas =
+        document.getElementById('tabelaSaidas');
+
+    tabelaEntradas.innerHTML = '';
+    tabelaSaidas.innerHTML = '';
+
+    let entradasMap = {};
+
+    let totalEntradas = 0;
+    let totalSaidas = 0;
+    let valorTotal = 0;
+
+    dados.forEach(item => {
+
+        if(item.operacao == 'ENTRADA'){
+
+            if(!entradasMap[item.codigo]){
+
+                entradasMap[item.codigo] = {
+
+                    ...item,
+                    saldo:0
+
+                };
+
+            }
+
+            entradasMap[item.codigo].saldo +=
+                Number(item.quantidade);
+
+        }
+
+    });
+
+    dados.forEach(item => {
+
+        if(item.operacao == 'SAIDA'){
+
+            if(entradasMap[item.codigo]){
+
+                entradasMap[item.codigo].saldo -=
+                    Number(item.quantidade);
+
+            }
+
+        }
+
+    });
+
+    Object.values(entradasMap).forEach(item => {
+
+        if(item.saldo > 0){
+
+            tabelaEntradas.innerHTML += `
+
+                <tr>
+
+                    <td>${item.data}</td>
+                    <td>${item.codigo}</td>
+                    <td>${item.produto}</td>
+                    <td>${item.fornecedor}</td>
+                    <td>${item.saldo}</td>
+                    <td>R$ ${Number(item.custo).toFixed(2)}</td>
+
+                </tr>
+
+            `;
+
+            totalEntradas += item.saldo;
+
+            valorTotal +=
+                item.saldo *
+                Number(item.custo);
+
+        }
+
+    });
+
+    dados.forEach(item => {
+
+        if(item.operacao == 'SAIDA'){
+
+            tabelaSaidas.innerHTML += `
+
+                <tr>
+
+                    <td>${item.data}</td>
+                    <td>${item.codigo}</td>
+                    <td>${item.produto}</td>
+                    <td>${item.fornecedor}</td>
+                    <td>${item.quantidade}</td>
+                    <td>R$ ${Number(item.custo).toFixed(2)}</td>
+
+                </tr>
+
+            `;
+
+            totalSaidas +=
+                Number(item.quantidade);
+
+        }
+
+    });
+
+    document.getElementById(
+        'totalEntradas'
+    ).innerText = totalEntradas;
+
+    document.getElementById(
+        'totalSaidas'
+    ).innerText = totalSaidas;
+
+    document.getElementById(
+        'valorTotal'
+    ).innerText =
+        'R$ ' +
+        valorTotal.toFixed(2);
+
+}
+
+// IMPRIMIR ENTRADAS
+
+function imprimirEntradas(){
+
+    let conteudo =
+        document.getElementById(
+            'cardEntradas'
+        ).innerHTML;
+
+    let tela =
+        window.open('', '', 'width=1200,height=800');
+
+    tela.document.write(`
+
+        <html>
+
+        <head>
+
+            <title>
+                Relatório Entradas
+            </title>
+
+            <style>
+
+                body{
+                    font-family:Arial;
+                    padding:20px;
+                }
+
+                table{
+                    width:100%;
+                    border-collapse:collapse;
+                }
+
+                th, td{
+                    border:1px solid #000;
+                    padding:8px;
+                    text-align:center;
+                }
+
+                th{
+                    background:#ddd;
+                }
+
+            </style>
+
+        </head>
+
+        <body>
+
+            <h2>
+                Relatório Entradas
+            </h2>
+
+            ${conteudo}
+
+        </body>
+
+        </html>
+
+    `);
+
+    tela.document.close();
+
+    tela.print();
+
+}
+
+// IMPRIMIR SAIDAS
+
+function imprimirSaidas(){
+
+    let conteudo =
+        document.getElementById(
+            'cardSaidas'
+        ).innerHTML;
+
+    let tela =
+        window.open('', '', 'width=1200,height=800');
+
+    tela.document.write(`
+
+        <html>
+
+        <head>
+
+            <title>
+                Relatório Saídas
+            </title>
+
+            <style>
+
+                body{
+                    font-family:Arial;
+                    padding:20px;
+                }
+
+                table{
+                    width:100%;
+                    border-collapse:collapse;
+                }
+
+                th, td{
+                    border:1px solid #000;
+                    padding:8px;
+                    text-align:center;
+                }
+
+                th{
+                    background:#ddd;
+                }
+
+            </style>
+
+        </head>
+
+        <body>
+
+            <h2>
+                Relatório Saídas
+            </h2>
+
+            ${conteudo}
+
+        </body>
+
+        </html>
+
+    `);
+
+    tela.document.close();
+
+    tela.print();
+
+}
+
+// LIMPAR
+
+function limparCampos(){
+
+    document.getElementById('data').value = '';
+    document.getElementById('colaborador').value = '';
+    document.getElementById('codigo').value = '';
+    document.getElementById('produto').value = '';
+    document.getElementById('fornecedor').value = '';
+    document.getElementById('quantidade').value = '';
+    document.getElementById('custo').value = '';
+    document.getElementById('operacao').value = '';
+    document.getElementById('responsavel').value = '';
+
+}
+
+// INICIAR
+
+document
+.getElementById('codigo')
+.addEventListener(
+    'change',
+    preencherAutomatico
+);
+
+setInterval(() => {
+
+    atualizarTempoConectado();
+
+},1000);
+
+atualizarSugestoes();
+
+atualizarTabela();
+
+atualizarPermissoes();
+
+</script>
+
+</body>
+</html>
